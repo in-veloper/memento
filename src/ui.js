@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
 import { MAX_LEVEL } from './store';
@@ -274,6 +275,7 @@ export function DurationInput({ label, minutes, onChange }) {
 }
 
 export function Sheet({ visible, title, onClose, children }) {
+  const insets = useSafeAreaInsets();
   const colors = useColors();
   const styles = useUIStyles();
   const translateY = useRef(new Animated.Value(0)).current;
@@ -353,6 +355,7 @@ export function Sheet({ visible, title, onClose, children }) {
       animationType="slide"
       onRequestClose={onClose}
       statusBarTranslucent
+      navigationBarTranslucent
     >
       <View style={styles.sheetRoot}>
         <Pressable style={styles.backdrop} onPress={onClose} />
@@ -361,7 +364,9 @@ export function Sheet({ visible, title, onClose, children }) {
           style={[
             styles.sheet,
             {
-              marginBottom: keyboard,
+              // 키보드 높이는 네비게이션 바를 뺀 값이라 둘을 더한다.
+              marginBottom: keyboard > 0 ? keyboard + insets.bottom : 0,
+              paddingBottom: keyboard > 0 ? 28 : 28 + insets.bottom,
               // 키보드가 올라오면 시트가 화면 위로 넘치지 않게 높이를 줄인다.
               maxHeight: keyboard > 0 ? "60%" : "88%",
               transform: [{ translateY }],

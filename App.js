@@ -5,14 +5,14 @@ import {
   Linking,
   Platform,
   Pressable,
-  SafeAreaView,
-  StatusBar as RNStatusBar,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
+import { NavigationBar } from 'expo-navigation-bar';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import AlarmRingScreen from './src/AlarmRingScreen';
 import AlarmScreen from './src/AlarmScreen';
@@ -31,7 +31,7 @@ const TABS = [
   { key: 'stats', text: '설정', icon: 'settings-outline' },
 ];
 
-export default function App() {
+function Main() {
   const colors = useColors();
   const mode = useThemeMode();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -77,6 +77,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.safe}>
         <StatusBar style={statusBarStyle} />
+      <NavigationBar style={statusBarStyle} />
         <AlarmRingScreen onSolved={() => setRinging(false)} />
       </SafeAreaView>
     );
@@ -85,6 +86,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style={statusBarStyle} />
+      <NavigationBar style={statusBarStyle} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -153,12 +155,20 @@ export default function App() {
   );
 }
 
+// 버튼식 네비게이션 바 높이를 화면과 팝업이 모두 알 수 있게 감싼다.
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Main />
+    </SafeAreaProvider>
+  );
+}
+
 function createStyles(colors) {
   return StyleSheet.create({
     safe: {
       flex: 1,
       backgroundColor: colors.bg,
-      paddingTop: Platform.OS === 'android' ? RNStatusBar.currentHeight : 0,
     },
     flex: { flex: 1 },
     screen: { flex: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 },

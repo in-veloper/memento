@@ -2,7 +2,7 @@
   "expo": {
     "name": "메멘토",
     "slug": "memento",
-    "version": "1.8.4",
+    "version": "1.8.5",
     "scheme": "memento",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.memento.app",
-      "versionCode": 42,
+      "versionCode": 43,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
@@ -33,6 +33,12 @@
             "./assets/fonts/Pretendard-SemiBold.ttf",
             "./assets/fonts/Pretendard-Bold.ttf"
           ]
+        }
+      ],
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
         }
       ]
     ]
