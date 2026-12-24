@@ -110,9 +110,6 @@ function Main() {
             제스처까지 먼저 가로채서 손가락 스크롤이 아예 안 먹었다. 순수 View 로 둔다. */}
         <View style={styles.screen}>
           <View style={[styles.header, studying && styles.gone]}>
-            <Text style={styles.headerStat}>
-              {state.cards.length > 0 ? `암기율 ${Math.round(overall.mastery * 100)}%` : ''}
-            </Text>
             <Pressable onPress={toggleThemeMode} hitSlop={10} style={styles.themeToggle}>
               <Ionicons name={mode === 'dark' ? 'moon' : 'sunny'} size={18} color={colors.accent} />
             </Pressable>
@@ -171,8 +168,7 @@ function createStyles(colors) {
     flex: { flex: 1 },
     screen: { flex: 1, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 6 },
 
-    header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-    headerStat: { flex: 1, fontFamily: font.semibold, color: colors.textDim, fontSize: 15 },
+    header: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 16 },
     themeToggle: {
       width: 38,
       height: 38,
