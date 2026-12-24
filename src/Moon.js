@@ -28,7 +28,7 @@ export default function Moon({ size, ratio, glow = false }) {
   const f = 0.08 + 0.92 * Math.min(1, Math.max(0, ratio || 0));
   const full = f >= 0.999;
   // 그늘의 경계를 얇게 여러 겹 겹쳐 부드럽게
-  const layers = full ? [] : Array.from({ length: 12 }, (_, i) => Math.max(0.005, Math.min(0.995, f + (i - 5.5) * 0.009)));
+  const layers = full ? [] : Array.from({ length: 44 }, (_, i) => Math.max(0.005, Math.min(0.995, f + (i - 21.5) * 0.0026)));
   const v = glow ? 150 : 102;
   return (
     <Svg width={size} height={size} viewBox={`${-v} ${-v} ${v * 2} ${v * 2}`}>
@@ -57,7 +57,7 @@ export default function Moon({ size, ratio, glow = false }) {
         <Circle cx="0" cy="0" r={R} fill="url(#face)" />
         {size > 60 && SEAS.map(([x, y, rx, ry, o], i) => <Ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="url(#sea)" fillOpacity={o} />)}
         {layers.map((s, i) => (
-          <Path key={i} d={shade(s)} fill={colors.moonDark} fillOpacity={0.3} />
+          <Path key={i} d={shade(s)} fill={colors.moonDark} fillOpacity={0.1} />
         ))}
       </G>
     </Svg>
