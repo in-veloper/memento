@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AppState,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -20,7 +21,7 @@ import { getActiveChallenge } from './src/alarmStore';
 import DecksScreen from './src/DecksScreen';
 import StatsScreen from './src/StatsScreen';
 import TodayScreen from './src/TodayScreen';
-import { dueCards, init, overallStats, useStore } from './src/store';
+import { init, overallStats, useStore } from './src/store';
 import { font, radius } from './src/theme';
 import { initTheme, toggleThemeMode, useColors, useThemeMode } from './src/themeStore';
 
@@ -69,7 +70,17 @@ function Main() {
     return () => sub.remove();
   }, []);
 
-  const dueCount = useMemo(() => (state.loaded ? dueCards(state).length : 0), [state]);
+  // 입력하는 동안에는 아래 탭을 치워 자리를 넓힌다.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
   const overall = useMemo(() => overallStats(state), [state]);
   const statusBarStyle = mode === 'dark' ? 'light' : 'dark';
 
@@ -95,33 +106,23 @@ function Main() {
             제스처까지 먼저 가로채서 손가락 스크롤이 아예 안 먹었다. 순수 View 로 둔다. */}
         <View style={styles.screen}>
           <View style={styles.header}>
-            <View style={styles.headerTop}>
-              <Text style={styles.brand}>MEMENTO</Text>
-              <Pressable onPress={toggleThemeMode} hitSlop={10} style={styles.themeToggle}>
-                <Ionicons
-                  name={mode === 'dark' ? 'moon' : 'sunny'}
-                  size={16}
-                  color={colors.accent}
-                />
-              </Pressable>
-            </View>
-
-            <View style={styles.headline}>
-              <Text style={styles.headlineNumber}>{dueCount}</Text>
-              <Text style={styles.headlineUnit}>장</Text>
-              <Text style={styles.headlineTail}>
-                {dueCount > 0 ? '오늘 외울 카드' : '오늘 몫 완료'}
-              </Text>
-            </View>
-
+            <Text style={styles.brand}>Memento</Text>
             {state.cards.length > 0 && (
-              <Text style={styles.headlineSub}>
-                전체 {overall.total}장 · 암기율 {Math.round(overall.mastery * 100)}%
-              </Text>
+              <Text style={styles.headerStat}>암기율 {Math.round(overall.mastery * 100)}%</Text>
             )}
+            <Pressable onPress={toggleThemeMode} hitSlop={10} style={styles.themeToggle}>
+              <Ionicons name={mode === 'dark' ? 'moon' : 'sunny'} size={18} color={colors.accent} />
+            </Pressable>
           </View>
 
-          <View style={styles.tabs}>
+          <View style={styles.content}>
+            {tab === 'today' && <TodayScreen onGoDecks={() => setTab('decks')} />}
+            {tab === 'decks' && <DecksScreen />}
+            {tab === 'alarm' && <AlarmScreen />}
+            {tab === 'stats' && <StatsScreen />}
+          </View>
+
+          <View style={[styles.tabs, typing && styles.gone]}>
             {TABS.map((item) => {
               const active = tab === item.key;
               return (
@@ -131,9 +132,9 @@ function Main() {
                   style={[styles.tab, active && styles.tabActive]}
                 >
                   <Ionicons
-                    name={item.icon}
-                    size={16}
-                    color={active ? colors.onAccent : colors.textFaint}
+                    name={active ? item.icon.replace('-outline', '') : item.icon}
+                    size={22}
+                    color={active ? colors.accent : colors.textFaint}
                   />
                   <Text style={[styles.tabText, active && styles.tabTextActive]}>
                     {item.text}
@@ -143,12 +144,6 @@ function Main() {
             })}
           </View>
 
-          <View style={styles.content}>
-            {tab === 'today' && <TodayScreen onGoDecks={() => setTab('decks')} />}
-            {tab === 'decks' && <DecksScreen />}
-            {tab === 'alarm' && <AlarmScreen />}
-            {tab === 'stats' && <StatsScreen />}
-          </View>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -171,66 +166,26 @@ function createStyles(colors) {
       backgroundColor: colors.bg,
     },
     flex: { flex: 1 },
-    screen: { flex: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 },
+    screen: { flex: 1, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 6 },
 
-    header: { gap: 6 },
-    headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    brand: {
-      fontFamily: font.bold,
-      color: colors.accent,
-      fontSize: 11,
-      letterSpacing: 3,
-    },
+    header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+    brand: { flex: 1, fontFamily: font.bold, color: colors.text, fontSize: 27, letterSpacing: -1 },
+    headerStat: { fontFamily: font.semibold, color: colors.textDim, fontSize: 13 },
     themeToggle: {
-      width: 30,
-      height: 30,
+      width: 38,
+      height: 38,
       borderRadius: radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.accentDim,
     },
-    headline: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-    headlineNumber: {
-      fontFamily: font.bold,
-      color: colors.text,
-      fontSize: 40,
-      letterSpacing: -1.6,
-    },
-    headlineUnit: {
-      fontFamily: font.semibold,
-      color: colors.text,
-      fontSize: 20,
-      letterSpacing: -0.5,
-    },
-    headlineTail: {
-      fontFamily: font.regular,
-      color: colors.textFaint,
-      fontSize: 14,
-      marginLeft: 8,
-    },
-    headlineSub: { fontFamily: font.regular, color: colors.textFaint, fontSize: 12 },
 
-    tabs: {
-      flexDirection: 'row',
-      gap: 4,
-      marginTop: 20,
-      marginBottom: 16,
-      padding: 4,
-      borderRadius: radius.pill,
-      backgroundColor: colors.surfaceHigh,
-    },
-    tab: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: 6,
-      paddingVertical: 10,
-      borderRadius: radius.pill,
-    },
-    tabActive: { backgroundColor: colors.accent },
-    tabText: { fontFamily: font.bold, color: colors.textFaint, fontSize: 13 },
-    tabTextActive: { fontFamily: font.bold, color: colors.onAccent },
+    tabs: { flexDirection: 'row', marginTop: 10 },
+    gone: { display: 'none' },
+    tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 9 },
+    tabActive: {},
+    tabText: { fontFamily: font.semibold, color: colors.textFaint, fontSize: 11.5 },
+    tabTextActive: { fontFamily: font.bold, color: colors.accent },
 
     content: { flex: 1 },
   });

@@ -119,7 +119,7 @@ export function Chip({ text, active, onPress, count }) {
 }
 
 // 아이콘 아래쪽 알약 다섯 개를 그대로 가져온 암기도 표시.
-export function MasteryMeter({ level, size = 'md' }) {
+export function MasteryMeter({ level, size = 'md', onPaper }) {
   const colors = useColors();
   const dims = size === 'sm' ? { w: 13, h: 4, gap: 3 } : { w: 22, h: 5, gap: 5 };
 
@@ -133,9 +133,9 @@ export function MasteryMeter({ level, size = 'md' }) {
               width: dims.w,
               height: dims.h,
               borderRadius: radius.pill,
-              backgroundColor: colors.lineStrong,
+              backgroundColor: onPaper ? colors.paperLine : colors.lineStrong,
             },
-            i < level && { backgroundColor: colors.accent },
+            i < level && { backgroundColor: onPaper ? colors.paperAccent : colors.accent },
           ]}
         />
       ))}
@@ -501,7 +501,7 @@ function createStyles(colors) {
     barTrack: { width: '100%', backgroundColor: colors.surfaceHigh, overflow: 'hidden' },
 
     sheetRoot: { flex: 1, justifyContent: 'flex-end' },
-    backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.5)' },
+    backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.5)' },
     sheet: {
       maxHeight: '88%',
       backgroundColor: colors.surface,

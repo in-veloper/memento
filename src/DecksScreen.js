@@ -141,6 +141,9 @@ export default function DecksScreen() {
             renderItem={({ item }) => {
               const stats = deckStats(state, item.id);
               return (
+                <View style={styles.deckPile}>
+                {stats.total > 10 && <View style={[styles.pileCard, styles.pileBack]} />}
+                {stats.total > 0 && <View style={[styles.pileCard, styles.pileMid]} />}
                 <Pressable
                   onPress={() => openDeck(item.id)}
                   style={({ pressed }) => [styles.deckTile, pressed && styles.pressed]}
@@ -181,9 +184,10 @@ export default function DecksScreen() {
                   </View>
 
                   <Text style={styles.deckMeta}>
-                    카드 {stats.total}장 · 완전암기 {stats.mastered}장
+                    카드 {stats.total}장 중 {stats.mastered}장 완전암기
                   </Text>
                 </Pressable>
+                </View>
               );
             }}
           />
@@ -453,9 +457,14 @@ function createStyles(colors) {
   pressed: { opacity: 0.85 },
   list: { paddingBottom: 4 },
 
+  // 카드가 쌓인 더미
+  deckPile: { paddingBottom: 12 },
+  pileCard: { position: 'absolute', height: 40, borderRadius: radius.lg },
+  pileMid: { left: 10, right: 10, bottom: 6, backgroundColor: colors.pileMid },
+  pileBack: { left: 20, right: 20, bottom: 0, backgroundColor: colors.pileBack },
   deckTile: {
-    gap: 10,
-    padding: 16,
+    gap: 12,
+    padding: 20,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
   },

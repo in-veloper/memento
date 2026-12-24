@@ -163,42 +163,50 @@ export default function TodayScreen({ onGoDecks }) {
     const finished = session.length > 0;
     const waiting = queue.length > 0;
 
-    return (
-      <View style={styles.notice}>
-        <View style={styles.noticeMark}>
-          <Ionicons
-            name={finished ? 'checkmark-done' : waiting ? 'sparkles' : 'moon-outline'}
-            size={26}
-            color={colors.accent}
-          />
-        </View>
-        <Text style={styles.noticeTitle}>
-          {finished
-            ? `${done}장 복습 완료`
-            : waiting
-            ? `오늘 외울 카드 ${queue.length}장`
-            : '지금 볼 카드가 없습니다'}
-        </Text>
-        <Text style={styles.noticeBody}>
-          {finished
-            ? '다음 복습은 간격에 맞춰 다시 올라옵니다.'
-            : waiting
-            ? '덜 외운 카드부터 먼저 나옵니다.'
-            : '모두 복습 간격 안에 있습니다. 카드를 더 넣거나 나중에 다시 오세요.'}
-        </Text>
+    const byDeck = state.decks
+      .map((d) => ({ id: d.id, name: d.name, count: queue.filter((c) => c.deckId === d.id).length }))
+      .filter((d) => d.count > 0 && (deckId === null || d.id === deckId))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 4);
 
-        {finished || waiting ? (
-          <PrimaryButton
-            icon={finished ? 'refresh' : 'play'}
-            text={finished ? '한 번 더 돌기' : '시작하기'}
-            onPress={startSession}
-            style={styles.noticeButton}
-          />
-        ) : (
-          <Pressable onPress={onGoDecks} style={styles.linkButton}>
-            <Text style={styles.linkText}>덱 관리로 가기</Text>
+    // 앱 아이콘처럼 부채꼴로 겹친 카드. 맨 앞 카드에 오늘 몫을 적는다.
+    return (
+      <View style={styles.root}>
+        <View style={styles.fan}>
+          <View style={[styles.sheet, styles.sheetBack]} />
+          <View style={[styles.sheet, styles.sheetMid]} />
+          <Pressable
+            onPress={finished || waiting ? startSession : onGoDecks}
+            style={({ pressed }) => [styles.sheet, styles.sheetFront, pressed && { opacity: 0.94 }]}
+          >
+            <Text style={styles.frontHead}>
+              {finished ? '복습 완료' : waiting ? '오늘 외울 카드' : '오늘 몫 완료'}
+            </Text>
+            <View style={styles.paperRule} />
+            <View style={styles.frontCenter}>
+              <Text style={styles.frontNumber} adjustsFontSizeToFit numberOfLines={1}>
+                {finished ? done : queue.length}
+                <Text style={styles.frontUnit}>장</Text>
+              </Text>
+            </View>
+            {finished || !waiting ? (
+              <Text style={styles.frontNote}>다음 복습은 간격에 맞춰 다시 올라옵니다.</Text>
+            ) : (
+              byDeck.map((d) => (
+                <View key={d.id} style={styles.frontRow}>
+                  <Text style={styles.frontDeck} numberOfLines={1}>{d.name}</Text>
+                  <Text style={styles.frontCount}>{d.count}</Text>
+                </View>
+              ))
+            )}
           </Pressable>
-        )}
+        </View>
+
+        <PrimaryButton
+          icon={finished ? 'refresh' : waiting ? 'play' : 'albums'}
+          text={finished ? '한 번 더 돌기' : waiting ? '시작하기' : '덱 관리로 가기'}
+          onPress={finished || waiting ? startSession : onGoDecks}
+        />
       </View>
     );
   }
@@ -262,8 +270,9 @@ export default function TodayScreen({ onGoDecks }) {
             <View style={styles.cardBody}>
               <View style={styles.cardHead}>
                 <Text style={styles.deckTag}>{deck?.name || '미분류'}</Text>
-                <MasteryMeter level={card.level} size="sm" />
+                <MasteryMeter level={card.level} size="sm" onPaper />
               </View>
+              <View style={styles.paperRule} />
 
               <ScrollView
                 style={styles.cardScrollView}
@@ -377,8 +386,7 @@ function createStyles(colors) {
     top: 14,
     bottom: 0,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    opacity: 0.5,
+    backgroundColor: colors.paperBack,
   },
   ghostFront: {
     position: 'absolute',
@@ -387,17 +395,16 @@ function createStyles(colors) {
     top: 7,
     bottom: 6,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    opacity: 0.8,
+    backgroundColor: colors.paperMid,
   },
 
   // 그림자 전용 껍질. elevation 이 있으면 안드로이드가 이 View 경계에서 자식을 잘라버린다.
   cardShadow: {
     flex: 1,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    elevation: 8,
-    shadowColor: colors.accent,
+    backgroundColor: colors.paper,
+    elevation: 4,
+    shadowColor: '#0B0D22',
     shadowOpacity: 0.22,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 6 },
@@ -405,9 +412,7 @@ function createStyles(colors) {
   card: {
     flex: 1,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.accentLine,
+    backgroundColor: colors.paper,
     overflow: 'hidden',
   },
   cardBody: { flex: 1, paddingHorizontal: 22, paddingTop: 18, paddingBottom: 16 },
@@ -423,28 +428,27 @@ function createStyles(colors) {
   },
   deckTag: {
     fontFamily: font.bold,
-    color: colors.accent,
-    fontSize: 11,
-    letterSpacing: 1.4,
+    color: colors.paperAccent,
+    fontSize: 14,
   },
 
-  question: { fontFamily: font.semibold, color: colors.text, letterSpacing: -0.4 },
+  question: { fontFamily: font.semibold, color: colors.paperInk, letterSpacing: -0.4 },
 
   answerBlock: { marginTop: 22, alignItems: 'center' },
   rule: {
     width: 40,
     height: 1,
-    backgroundColor: colors.lineStrong,
+    backgroundColor: colors.paperLine,
     marginBottom: 18,
   },
-  answer: { fontFamily: font.regular, color: colors.textDim },
+  answer: { fontFamily: font.regular, color: colors.paperInk },
 
   cardHintTap: { paddingVertical: 4 },
   pressed: { opacity: 0.5 },
   cardHint: {
     fontFamily: font.regular,
-    color: colors.textFaint,
-    fontSize: 11,
+    color: colors.paperDim,
+    fontSize: 12,
     textAlign: 'center',
   },
 
@@ -461,26 +465,21 @@ function createStyles(colors) {
   gradeLabel: { fontFamily: font.bold, fontSize: 14 },
   gradeHint: { fontFamily: font.regular, color: colors.textFaint, fontSize: 10 },
 
-  notice: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 24 },
-  noticeMark: {
-    width: 62,
-    height: 62,
-    borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.accentDim,
-    marginBottom: 6,
-  },
-  noticeTitle: { fontFamily: font.bold, color: colors.text, fontSize: 20, letterSpacing: -0.4 },
-  noticeBody: {
-    fontFamily: font.regular,
-    color: colors.textDim,
-    fontSize: 13,
-    lineHeight: 21,
-    textAlign: 'center',
-  },
-  noticeButton: { marginTop: 18, alignSelf: 'stretch' },
-  linkButton: { marginTop: 14, paddingVertical: 10 },
-  linkText: { fontFamily: font.bold, color: colors.accent, fontSize: 14 },
+  // 부채꼴 카드
+  fan: { flex: 1, marginHorizontal: 14, marginTop: 22, marginBottom: 26 },
+  sheet: { ...StyleSheet.absoluteFill, borderRadius: 26 },
+  sheetBack: { backgroundColor: colors.paperBack, transform: [{ rotate: '5.5deg' }, { translateX: 6 }] },
+  sheetMid: { backgroundColor: colors.paperMid, transform: [{ rotate: '-4deg' }, { translateX: -4 }] },
+  sheetFront: { backgroundColor: colors.paper, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 20 },
+  frontHead: { fontFamily: font.bold, color: colors.paperAccent, fontSize: 16 },
+  // 색인 카드의 머리줄
+  paperRule: { height: 2, backgroundColor: colors.paperLine, marginTop: 12, borderRadius: 1 },
+  frontCenter: { flex: 1, justifyContent: 'center' },
+  frontNumber: { fontFamily: font.bold, color: colors.paperInk, fontSize: 128, letterSpacing: -7, textAlign: 'center' },
+  frontUnit: { fontSize: 34, letterSpacing: 0 },
+  frontNote: { fontFamily: font.regular, color: colors.paperDim, fontSize: 14, textAlign: 'center' },
+  frontRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.paperLine },
+  frontDeck: { flex: 1, fontFamily: font.semibold, color: colors.paperInk, fontSize: 15 },
+  frontCount: { fontFamily: font.bold, color: colors.paperAccent, fontSize: 16 },
   });
 }

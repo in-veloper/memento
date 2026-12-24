@@ -13,59 +13,77 @@ export const radius = {
   pill: 999,
 };
 
-export const gradient = ['#F8D693', '#E9A63B'];
+export const gradient = ['#7F8CFF', '#4B57D6'];
 
-// 아이콘의 짙은 남보라 바탕과 금빛 광채를 그대로 앱으로 가져온 기본(어두운) 테마.
+// 앱 아이콘에서 가져온 색: 흰 종이 카드와 남보라. 카드(paper)는 어두운 테마에서도 흰 종이로 둔다.
 const dark = {
-  bg: '#0D0F14',
-  surface: '#161A22',
-  surfaceHigh: '#1E232D',
-  surfaceSoft: 'rgba(255, 255, 255, 0.04)',
+  bg: '#12142B',
+  surface: '#1D2040',
+  surfaceHigh: '#292D55',
+  surfaceSoft: 'rgba(255, 255, 255, 0.05)',
 
-  line: 'rgba(255, 255, 255, 0.07)',
-  lineStrong: 'rgba(255, 255, 255, 0.15)',
+  line: 'rgba(255, 255, 255, 0.09)',
+  lineStrong: 'rgba(255, 255, 255, 0.18)',
 
-  text: '#F2F4F7',
-  textDim: '#98A2B1',
-  textFaint: '#6A737F',
+  text: '#F3F4FC',
+  textDim: '#B1B7D8',
+  textFaint: '#8E95BD',
 
-  accent: '#F0B849',
-  accentSoft: '#F8D693',
-  accentDim: 'rgba(240, 184, 73, 0.14)',
-  accentLine: 'rgba(240, 184, 73, 0.34)',
-  onAccent: '#1B1405',
+  accent: '#9FAAFF',
+  accentSoft: '#C6CCFF',
+  accentDim: 'rgba(159, 170, 255, 0.16)',
+  accentLine: 'rgba(159, 170, 255, 0.36)',
+  onAccent: '#12142B',
+
+  pileMid: '#3B417C',
+  pileBack: '#292E5E',
+  paper: '#FCFCF9',
+  paperBack: '#C9CFF6',
+  paperMid: '#E4E7FB',
+  paperInk: '#1B1D38',
+  paperDim: '#555A7C',
+  paperLine: '#C4CAF0',
+  paperAccent: '#4B57D6',
 
   again: '#FF8A7A',
-  hard: '#8FA8FF',
+  hard: '#8FC1FF',
   good: '#5FD3A6',
   danger: '#FF8A7A',
 };
 
-// 낮에 봐도 눈부시지 않도록 만든 밝은 테마 — 어두운 테마와 같은 구도(배경/표면/글자/강조)를
-// 유지하면서 명암만 뒤집는다. 금색 강조는 흰 바탕에서 그대로 쓰면 대비가 약해서 살짝 짙게 뺐다.
 const light = {
-  bg: '#F7F4EE',
+  bg: '#ECEEFB',
   surface: '#FFFFFF',
-  surfaceHigh: '#F0EBE0',
-  surfaceSoft: 'rgba(30, 23, 8, 0.035)',
+  surfaceHigh: '#E1E4F6',
+  surfaceSoft: 'rgba(27, 29, 56, 0.04)',
 
-  line: 'rgba(30, 23, 8, 0.08)',
-  lineStrong: 'rgba(30, 23, 8, 0.16)',
+  line: 'rgba(27, 29, 56, 0.09)',
+  lineStrong: 'rgba(27, 29, 56, 0.18)',
 
-  text: '#241C10',
-  textDim: '#6E6656',
-  textFaint: '#978D7A',
+  text: '#1B1D38',
+  textDim: '#555A7C',
+  textFaint: '#6E7497',
 
-  accent: '#B87B27',
-  accentSoft: '#D89B45',
-  accentDim: 'rgba(184, 123, 39, 0.12)',
-  accentLine: 'rgba(184, 123, 39, 0.30)',
-  onAccent: '#FFFCF6',
+  accent: '#4B57D6',
+  accentSoft: '#7C88EE',
+  accentDim: 'rgba(75, 87, 214, 0.12)',
+  accentLine: 'rgba(75, 87, 214, 0.30)',
+  onAccent: '#FFFFFF',
 
-  again: '#DA5744',
-  hard: '#3E63D6',
-  good: '#1F9A70',
-  danger: '#DA5744',
+  pileMid: '#CBD1F8',
+  pileBack: '#A9B2F2',
+  paper: '#FFFFFF',
+  paperBack: '#A9B2F2',
+  paperMid: '#D3D8F9',
+  paperInk: '#1B1D38',
+  paperDim: '#555A7C',
+  paperLine: '#C4CAF0',
+  paperAccent: '#4B57D6',
+
+  again: '#D24B38',
+  hard: '#2F6FC4',
+  good: '#17805C',
+  danger: '#D24B38',
 };
 
 export const palettes = { dark, light };
