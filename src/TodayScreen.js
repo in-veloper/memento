@@ -237,7 +237,6 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
         </Pressable>
         <Text style={styles.deckTag} numberOfLines={1}>{deck?.name || '미분류'}</Text>
         <Text style={styles.progressText}>{Math.min(done + 1, session.length)} / {session.length}</Text>
-        <Moon size={30} ratio={moonRatio} />
       </View>
 
       <Animated.View style={[styles.page, { opacity: enter }]} onLayout={(e) => setPage(e.nativeEvent.layout)}>
@@ -318,7 +317,7 @@ function createStyles(colors) {
   page: { flex: 1, marginHorizontal: -20, marginTop: 4, marginBottom: 6, paddingVertical: FRAME },
   scroll: { flex: 1 },
   scrollBody: { paddingTop: 14, paddingBottom: 20, paddingHorizontal: FRAME + 7 },
-  question: { fontFamily: font.bold, color: colors.text, letterSpacing: -0.2 },
+  question: { fontFamily: font.regular, color: colors.text },
   rule: { height: 1, backgroundColor: colors.lineStrong, marginVertical: 26 },
   answer: { fontFamily: font.regular, color: colors.text },
 

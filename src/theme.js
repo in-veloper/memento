@@ -1,8 +1,8 @@
-// SUIT. 굵기별로 별도 파일이라 fontWeight 대신 패밀리로 지정한다.
+// 티머니 둥근바람. 굵기별로 별도 파일이라 fontWeight 대신 패밀리로 지정한다.
 export const font = {
-  regular: 'SUIT-Regular',
-  semibold: 'SUIT-Medium',
-  bold: 'SUIT-SemiBold',
+  regular: 'TmoneyRoundWind-Regular',
+  semibold: 'TmoneyRoundWind-Regular',
+  bold: 'TmoneyRoundWind-ExtraBold',
 };
 
 export const radius = {
@@ -59,7 +59,7 @@ const light = {
   bg: '#E6EEF5',
   surface: 'rgba(255, 255, 255, 0.55)',
   sheet: '#FFFFFF',
-  tile: '#E3ECF5', // 흰 달이 보이도록 살짝 푸른 카드
+  tile: '#FFFFFF',
   surfaceHigh: '#DCE5EE',
   surfaceSoft: 'rgba(24, 34, 52, 0.04)',
 

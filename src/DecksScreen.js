@@ -27,13 +27,13 @@ import {
 } from './store';
 import { font, radius } from './theme';
 import { useColors } from './themeStore';
-import Moon from './Moon';
 import {
   Chip,
   EmptyState,
   GhostButton,
   IconButton,
   Label,
+  MasteryMeter,
   PrimaryButton,
   Sheet,
 } from './ui';
@@ -185,7 +185,6 @@ export default function DecksScreen() {
                             ? `카드 ${stats.total}장, 지금 볼 카드 ${stats.due}장`
                             : `카드 ${stats.total}장`}
                       </Text>
-                      <Moon size={26} ratio={stats.mastery} />
                       <Text style={styles.deckPercent}>{Math.round(stats.mastery * 100)}%</Text>
                     </View>
                   </Pressable>
@@ -262,7 +261,6 @@ export default function DecksScreen() {
             {stats.due > 0 ? `카드 ${stats.total}장, 지금 볼 카드 ${stats.due}장` : `카드 ${stats.total}장`}
           </Text>
         </View>
-        <Moon size={44} ratio={stats.mastery} />
       </View>
 
       {cards.length === 0 ? (
@@ -311,7 +309,6 @@ export default function DecksScreen() {
               onPress={() => openCardSheet(item)}
               style={({ pressed }) => [styles.cardRow, pressed && styles.pressed]}
             >
-              <Moon size={24} ratio={item.level / MAX_LEVEL} />
               <View style={styles.cardBody}>
                 <Text style={styles.cardFront} numberOfLines={2}>
                   {item.front}
@@ -321,7 +318,10 @@ export default function DecksScreen() {
                     {item.back}
                   </Text>
                 ) : null}
-                <Text style={styles.cardMeta}>{nextDueLabel(item)}</Text>
+                <View style={styles.cardMetaRow}>
+                  <MasteryMeter level={item.level} size="sm" />
+                  <Text style={styles.cardMeta}>{nextDueLabel(item)}</Text>
+                </View>
               </View>
             </Pressable>
           )}
@@ -521,6 +521,7 @@ function createStyles(colors) {
   cardBody: { flex: 1, gap: 5 },
   cardFront: { fontFamily: font.semibold, color: colors.text, fontSize: 16, lineHeight: 25 },
   cardBack: { fontFamily: font.regular, color: colors.textDim, fontSize: 14 },
+  cardMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
   cardMeta: { fontFamily: font.regular, color: colors.textFaint, fontSize: 13 },
 
   detailActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
