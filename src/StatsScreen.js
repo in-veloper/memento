@@ -130,21 +130,21 @@ export default function StatsScreen() {
       <Panel>
         <Label>복습 간격 설정</Label>
         <Text style={styles.intervalHint}>
-          다시·애매·완벽을 눌렀을 때 그 카드가 몇 분/시간/일 뒤에 다시 나올지 직접 정합니다.
+          버튼을 눌렀을 때 그 카드가 몇 분/시간/일 뒤에 다시 나올지 직접 정합니다.
         </Text>
         <View style={styles.intervalList}>
           <DurationInput
-            label="다시"
+            label="Again"
             minutes={state.settings.againMinutes}
             onChange={(m) => updateSettings({ againMinutes: m })}
           />
           <DurationInput
-            label="애매"
+            label="Hard"
             minutes={state.settings.hardMinutes}
             onChange={(m) => updateSettings({ hardMinutes: m })}
           />
           <DurationInput
-            label="완벽"
+            label="Good"
             minutes={state.settings.goodMinutes}
             onChange={(m) => updateSettings({ goodMinutes: m })}
           />

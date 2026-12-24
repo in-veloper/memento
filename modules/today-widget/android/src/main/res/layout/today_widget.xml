@@ -52,7 +52,7 @@
         android:textSize="11sp"
         android:textStyle="bold"
         android:letterSpacing="0.08"
-        android:textColor="#6A737F"
+        android:textColor="#969EB0"
         android:singleLine="true" />
 
       <TextView
@@ -68,7 +68,7 @@
         android:paddingBottom="4dp"
         android:textSize="11sp"
         android:textStyle="bold"
-        android:textColor="#F0B849"
+        android:textColor="#EDE8D8"
         android:visibility="gone" />
     </RelativeLayout>
 
@@ -109,10 +109,10 @@
           android:gravity="center"
           android:paddingLeft="4dp"
           android:paddingRight="4dp"
-          android:text="다시"
+          android:text="Again"
           android:textSize="13sp"
           android:textStyle="bold"
-          android:textColor="#FF8A7A" />
+          android:textColor="#F0A08F" />
 
         <TextView
           android:id="@+id/btn_hard"
@@ -125,10 +125,10 @@
           android:gravity="center"
           android:paddingLeft="4dp"
           android:paddingRight="4dp"
-          android:text="애매"
+          android:text="Hard"
           android:textSize="13sp"
           android:textStyle="bold"
-          android:textColor="#8FA8FF" />
+          android:textColor="#D9CBA0" />
 
         <TextView
           android:id="@+id/btn_good"
@@ -140,10 +140,10 @@
           android:gravity="center"
           android:paddingLeft="4dp"
           android:paddingRight="4dp"
-          android:text="완벽"
+          android:text="Good"
           android:textSize="13sp"
           android:textStyle="bold"
-          android:textColor="#5FD3A6" />
+          android:textColor="#A9D3BC" />
       </LinearLayout>
     </LinearLayout>
 
@@ -157,7 +157,7 @@
       android:paddingBottom="4dp"
       android:gravity="center"
       android:textSize="14sp"
-      android:textColor="#98A2B1"
+      android:textColor="#B4BAC8"
       android:visibility="gone" />
   </LinearLayout>
 </FrameLayout>

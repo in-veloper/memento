@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { palettes } from './theme';
 
-const THEME_KEY = 'memento/theme';
+const THEME_KEY = 'memento/theme-moon';
 
 let mode = 'dark';
 const listeners = new Set();

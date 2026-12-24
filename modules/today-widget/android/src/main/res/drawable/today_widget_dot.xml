@@ -3,6 +3,6 @@
      "만들어진" 느낌이 난다. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
   android:shape="oval">
-  <solid android:color="#F0B849" />
+  <solid android:color="#EDE8D8" />
   <size android:width="6dp" android:height="6dp" />
 </shape>

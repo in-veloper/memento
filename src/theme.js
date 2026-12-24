@@ -13,77 +13,77 @@ export const radius = {
   pill: 999,
 };
 
-export const gradient = ['#7F8CFF', '#4B57D6'];
-
-// 앱 아이콘에서 가져온 색: 흰 종이 카드와 남보라. 카드(paper)는 어두운 테마에서도 흰 종이로 둔다.
+// 밤(어두운 테마)과 낮달이 뜬 하늘(밝은 테마). 색은 하늘과 달빛 둘뿐이다.
 const dark = {
-  bg: '#12142B',
-  surface: '#1D2040',
-  surfaceHigh: '#292D55',
+  sky: ['#0A0D16', '#121726', '#222A3D'],
+  bg: '#0F131F',
+  surface: '#1C2232',
+  surfaceHigh: '#2A3246',
   surfaceSoft: 'rgba(255, 255, 255, 0.05)',
 
-  line: 'rgba(255, 255, 255, 0.09)',
-  lineStrong: 'rgba(255, 255, 255, 0.18)',
+  line: 'rgba(255, 255, 255, 0.10)',
+  lineStrong: 'rgba(255, 255, 255, 0.20)',
 
-  text: '#F3F4FC',
-  textDim: '#B1B7D8',
-  textFaint: '#8E95BD',
+  text: '#F2F1EC',
+  textDim: '#B4BAC8',
+  textFaint: '#969EB0',
 
-  accent: '#9FAAFF',
-  accentSoft: '#C6CCFF',
-  accentDim: 'rgba(159, 170, 255, 0.16)',
-  accentLine: 'rgba(159, 170, 255, 0.36)',
-  onAccent: '#12142B',
+  accent: '#EDE8D8',
+  accentSoft: '#F7F4EA',
+  accentDim: 'rgba(237, 232, 216, 0.12)',
+  accentLine: 'rgba(237, 232, 216, 0.30)',
+  onAccent: '#141826',
 
-  pileMid: '#3B417C',
-  pileBack: '#292E5E',
-  paper: '#FCFCF9',
-  paperBack: '#C9CFF6',
-  paperMid: '#E4E7FB',
-  paperInk: '#1B1D38',
-  paperDim: '#555A7C',
-  paperLine: '#C4CAF0',
-  paperAccent: '#4B57D6',
+  pileMid: '#2F374C',
+  pileBack: '#232A3C',
 
-  again: '#FF8A7A',
-  hard: '#8FC1FF',
-  good: '#5FD3A6',
-  danger: '#FF8A7A',
+  moon: '#F8F5EA',
+  moonMid: '#E9E4D4',
+  moonEdge: '#C9C4B6',
+  moonSea: '#8D8A82',
+  moonDark: '#171D2C',
+  haloOpacity: 0.2,
+
+  again: '#F0A08F',
+  hard: '#D9CBA0',
+  good: '#A9D3BC',
+  danger: '#F0A08F',
 };
 
 const light = {
-  bg: '#ECEEFB',
+  sky: ['#BCD2E8', '#D9E5F0', '#F3F6F8'],
+  bg: '#E6EEF5',
   surface: '#FFFFFF',
-  surfaceHigh: '#E1E4F6',
-  surfaceSoft: 'rgba(27, 29, 56, 0.04)',
+  surfaceHigh: '#DCE5EE',
+  surfaceSoft: 'rgba(24, 34, 52, 0.04)',
 
-  line: 'rgba(27, 29, 56, 0.09)',
-  lineStrong: 'rgba(27, 29, 56, 0.18)',
+  line: 'rgba(24, 34, 52, 0.12)',
+  lineStrong: 'rgba(24, 34, 52, 0.22)',
 
-  text: '#1B1D38',
-  textDim: '#555A7C',
-  textFaint: '#6E7497',
+  text: '#182234',
+  textDim: '#44526A',
+  textFaint: '#56637A',
 
-  accent: '#4B57D6',
-  accentSoft: '#7C88EE',
-  accentDim: 'rgba(75, 87, 214, 0.12)',
-  accentLine: 'rgba(75, 87, 214, 0.30)',
+  accent: '#22314C',
+  accentSoft: '#3A4B6B',
+  accentDim: 'rgba(34, 49, 76, 0.10)',
+  accentLine: 'rgba(34, 49, 76, 0.28)',
   onAccent: '#FFFFFF',
 
-  pileMid: '#CBD1F8',
-  pileBack: '#A9B2F2',
-  paper: '#FFFFFF',
-  paperBack: '#A9B2F2',
-  paperMid: '#D3D8F9',
-  paperInk: '#1B1D38',
-  paperDim: '#555A7C',
-  paperLine: '#C4CAF0',
-  paperAccent: '#4B57D6',
+  pileMid: '#C7D5E3',
+  pileBack: '#B2C4D6',
 
-  again: '#D24B38',
-  hard: '#2F6FC4',
-  good: '#17805C',
-  danger: '#D24B38',
+  moon: '#FFFFFF',
+  moonMid: '#FBFCFD',
+  moonEdge: '#EDF2F7',
+  moonSea: '#A9BDD1',
+  moonDark: '#C3D7E9',
+  haloOpacity: 0.4,
+
+  again: '#A93C28',
+  hard: '#74590F',
+  good: '#1F6B4A',
+  danger: '#A93C28',
 };
 
 export const palettes = { dark, light };

@@ -10,6 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationBar } from 'expo-navigation-bar';
@@ -72,6 +73,8 @@ function Main() {
 
   // 입력하는 동안에는 아래 탭을 치워 자리를 넓힌다.
   const [typing, setTyping] = useState(false);
+  // 외우는 동안에는 문제만 남긴다.
+  const [studying, setStudying] = useState(false);
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
     const hide = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
@@ -96,6 +99,7 @@ function Main() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <LinearGradient colors={colors.sky} style={StyleSheet.absoluteFill} />
       <StatusBar style={statusBarStyle} />
       <NavigationBar style={statusBarStyle} />
       <KeyboardAvoidingView
@@ -105,7 +109,7 @@ function Main() {
         {/* 예전엔 화면 전체를 Pressable 로 감싸 키보드를 닫았는데, 그게 안쪽 스크롤
             제스처까지 먼저 가로채서 손가락 스크롤이 아예 안 먹었다. 순수 View 로 둔다. */}
         <View style={styles.screen}>
-          <View style={styles.header}>
+          <View style={[styles.header, studying && styles.gone]}>
             <Text style={styles.brand}>Memento</Text>
             {state.cards.length > 0 && (
               <Text style={styles.headerStat}>암기율 {Math.round(overall.mastery * 100)}%</Text>
@@ -116,13 +120,13 @@ function Main() {
           </View>
 
           <View style={styles.content}>
-            {tab === 'today' && <TodayScreen onGoDecks={() => setTab('decks')} />}
+            {tab === 'today' && <TodayScreen onGoDecks={() => setTab('decks')} onStudying={setStudying} />}
             {tab === 'decks' && <DecksScreen />}
             {tab === 'alarm' && <AlarmScreen />}
             {tab === 'stats' && <StatsScreen />}
           </View>
 
-          <View style={[styles.tabs, typing && styles.gone]}>
+          <View style={[styles.tabs, (typing || studying) && styles.gone]}>
             {TABS.map((item) => {
               const active = tab === item.key;
               return (
