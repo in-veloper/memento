@@ -2,7 +2,7 @@
   "expo": {
     "name": "메멘토",
     "slug": "memento",
-    "version": "1.8.11",
+    "version": "1.8.12",
     "scheme": "memento",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.memento.app",
-      "versionCode": 49,
+      "versionCode": 50,
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
@@ -29,9 +29,9 @@
         "expo-font",
         {
           "fonts": [
-            "./assets/fonts/Pretendard-Regular.ttf",
-            "./assets/fonts/Pretendard-SemiBold.ttf",
-            "./assets/fonts/Pretendard-Bold.ttf"
+            "./assets/fonts/SUIT-Regular.ttf",
+            "./assets/fonts/SUIT-Medium.ttf",
+            "./assets/fonts/SUIT-SemiBold.ttf"
           ]
         }
       ],

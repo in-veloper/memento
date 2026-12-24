@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,6 +18,7 @@ import { font, radius } from './theme';
 import { useColors } from './themeStore';
 import Constellation, { FRAME } from './Constellation';
 import Moon from './Moon';
+import Sky from './Sky';
 import { EmptyState, PrimaryButton } from './ui';
 
 // 글이 길수록 글자를 줄여 한 화면에 최대한 담는다.
@@ -66,6 +68,7 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
   const [revealed, setRevealed] = useState(false);
   const [done, setDone] = useState(0);
   const [page, setPage] = useState(null);
+  const { width } = useWindowDimensions();
   const [skyH, setSkyH] = useState(260);
 
   const reveal = useRef(new Animated.Value(0)).current;
@@ -182,13 +185,14 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
       <EmptyState
         icon="albums-outline"
         title="아직 카드가 없습니다"
-        body={'덱 탭에서 과목을 만들고 카드를 추가하면\n오늘 외울 카드가 여기 모입니다.'}
+        body={'과목 탭에서 과목을 만들고 카드를 추가하면\n오늘 외울 카드가 여기 모입니다.'}
       />
     );
   }
 
   if (!card) {
     const waiting = queue.length > 0;
+    const moonSize = Math.min(400, skyH * 1.25);
     const byDeck = state.decks
       .map((d) => ({ id: d.id, name: d.name, count: queue.filter((c) => c.deckId === d.id).length }))
       .filter((d) => d.count > 0)
@@ -197,7 +201,9 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
     return (
       <View style={styles.root}>
         <View style={styles.sky} onLayout={(e) => setSkyH(e.nativeEvent.layout.height)}>
-          <Moon size={Math.min(400, skyH * 1.25)} ratio={moonRatio} glow />
+          {/* 별밭은 화면 폭 끝까지, 위로는 테마 버튼 줄까지 펼친다 */}
+          <Sky width={width} height={skyH + SKY_UP} cx={width / 2} cy={SKY_UP + skyH / 2} moon={moonSize / 3} style={styles.stars} />
+          <Moon size={moonSize} ratio={moonRatio} glow />
         </View>
 
         <Text style={styles.headline}>{waiting ? `${queue.length}장 남았어요` : retry ? `${retry}장은 조금 뒤에\n다시 나와요` : '오늘은 다 외웠어요'}</Text>
@@ -287,13 +293,16 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
   );
 }
 
+const SKY_UP = 64;
+
 function createStyles(colors) {
   return StyleSheet.create({
   root: { flex: 1, paddingBottom: 6 },
   pressed: { opacity: 0.6 },
 
   sky: { flex: 1, minHeight: 160, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
-  headline: { fontFamily: font.bold, color: colors.text, fontSize: 32, lineHeight: 42, letterSpacing: -1, marginBottom: 14 },
+  stars: { left: -20, top: -SKY_UP },
+  headline: { fontFamily: font.bold, color: colors.text, fontSize: 32, lineHeight: 44, letterSpacing: -0.6, marginBottom: 14 },
 
   deckList: { flexGrow: 0, maxHeight: 224, marginBottom: 20 },
   deckRow: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 56, borderTopWidth: 1, borderTopColor: colors.line },
@@ -309,7 +318,7 @@ function createStyles(colors) {
   page: { flex: 1, marginHorizontal: -20, marginTop: 4, marginBottom: 6, paddingVertical: FRAME },
   scroll: { flex: 1 },
   scrollBody: { paddingTop: 14, paddingBottom: 20, paddingHorizontal: FRAME + 7 },
-  question: { fontFamily: font.bold, color: colors.text, letterSpacing: -0.5 },
+  question: { fontFamily: font.bold, color: colors.text, letterSpacing: -0.2 },
   rule: { height: 1, backgroundColor: colors.lineStrong, marginVertical: 26 },
   answer: { fontFamily: font.regular, color: colors.text },
 

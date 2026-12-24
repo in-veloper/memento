@@ -284,7 +284,7 @@ function createStyles(colors) {
   stepperValue: { fontFamily: font.bold, color: colors.text, fontSize: 40, letterSpacing: -1, minWidth: 64, textAlign: 'center' },
   periodValue: { fontFamily: font.bold, color: colors.accent, fontSize: 17, minWidth: 48, textAlign: 'center' },
 
-  label: { fontFamily: font.bold, letterSpacing: 1.6, color: colors.textFaint, fontSize: 11, marginTop: 22, marginBottom: 10 },
+  label: { fontFamily: font.bold, color: colors.textFaint, fontSize: 14, marginTop: 22, marginBottom: 10 },
   dayRow: { flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
   dayChip: {
     flex: 1,

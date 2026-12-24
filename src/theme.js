@@ -1,8 +1,8 @@
-// Pretendard. 굵기별로 별도 파일이라 fontWeight 대신 패밀리로 지정한다.
+// SUIT. 굵기별로 별도 파일이라 fontWeight 대신 패밀리로 지정한다.
 export const font = {
-  regular: 'Pretendard-Regular',
-  semibold: 'Pretendard-SemiBold',
-  bold: 'Pretendard-Bold',
+  regular: 'SUIT-Regular',
+  semibold: 'SUIT-Medium',
+  bold: 'SUIT-SemiBold',
 };
 
 export const radius = {
@@ -17,7 +17,9 @@ export const radius = {
 const dark = {
   sky: ['#0A0D16', '#121726', '#222A3D'],
   bg: '#0F131F',
-  surface: '#1C2232',
+  surface: 'rgba(196, 208, 255, 0.07)', // 하늘이 비치는 판
+  sheet: '#1C2232',
+  tile: '#1C2232',
   surfaceHigh: '#2A3246',
   surfaceSoft: 'rgba(255, 255, 255, 0.05)',
 
@@ -38,6 +40,7 @@ const dark = {
   pileBack: '#232A3C',
 
   stars: ['#F6F2E4', '#CBDAFF', '#FFE3C2'],
+  skyStars: ['#F6F2E4', '#CBDAFF', '#FFE3C2'],
   moon: '#F8F5EA',
   moonMid: '#E9E4D4',
   moonEdge: '#C9C4B6',
@@ -54,7 +57,9 @@ const dark = {
 const light = {
   sky: ['#BCD2E8', '#D9E5F0', '#F3F6F8'],
   bg: '#E6EEF5',
-  surface: '#FFFFFF',
+  surface: 'rgba(255, 255, 255, 0.55)',
+  sheet: '#FFFFFF',
+  tile: '#E3ECF5', // 흰 달이 보이도록 살짝 푸른 카드
   surfaceHigh: '#DCE5EE',
   surfaceSoft: 'rgba(24, 34, 52, 0.04)',
 
@@ -75,6 +80,7 @@ const light = {
   pileBack: '#B2C4D6',
 
   stars: ['#33486B', '#33486B', '#4A5F8C'],
+  skyStars: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
   moon: '#FFFFFF',
   moonMid: '#FBFCFD',
   moonEdge: '#EDF2F7',

@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
+  BackHandler,
   FlatList,
   Pressable,
   ScrollView,
@@ -26,14 +27,13 @@ import {
 } from './store';
 import { font, radius } from './theme';
 import { useColors } from './themeStore';
+import Moon from './Moon';
 import {
-  Bar,
   Chip,
   EmptyState,
   GhostButton,
   IconButton,
   Label,
-  MasteryMeter,
   PrimaryButton,
   Sheet,
 } from './ui';
@@ -78,6 +78,17 @@ export default function DecksScreen() {
     setOpenId(id);
   };
 
+  // 과목 안에서 뒤로 가면 앱이 닫히지 않고 과목 목록으로 돌아간다.
+  useEffect(() => {
+    if (!openId) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setQuery('');
+      setOpenId(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [openId]);
+
   const openCardSheet = (card) => {
     setEditing(card);
     setFront(card ? card.front : '');
@@ -106,7 +117,7 @@ export default function DecksScreen() {
     const count = state.cards.filter((c) => c.deckId === target.id).length;
     Alert.alert(
       `'${target.name}' 삭제`,
-      count ? `카드 ${count}장이 함께 삭제됩니다.` : '빈 덱을 삭제합니다.',
+      count ? `카드 ${count}장이 함께 삭제됩니다.` : '빈 과목을 삭제합니다.',
       [
         { text: '취소', style: 'cancel' },
         {
@@ -129,73 +140,65 @@ export default function DecksScreen() {
         {state.decks.length === 0 ? (
           <EmptyState
             icon="folder-open-outline"
-            title="덱을 만들어 보세요"
-            body={'과목별로 덱을 나누면\n오늘 외울 카드도 과목별로 볼 수 있습니다.'}
+            title="과목을 만들어 보세요"
+            body={'과목별로 카드를 나누면\n오늘 외울 카드도 과목별로 볼 수 있습니다.'}
           />
         ) : (
           <FlatList
             data={state.decks}
             keyExtractor={(d) => d.id}
             contentContainerStyle={styles.list}
-            ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
             renderItem={({ item }) => {
               const stats = deckStats(state, item.id);
+              // 카드가 많을수록 아래에 깔린 장수가 늘어난다
+              const under = stats.total === 0 ? 0 : stats.total <= 20 ? 1 : 2;
               return (
-                <View style={styles.deckPile}>
-                {stats.total > 10 && <View style={[styles.pileCard, styles.pileBack]} />}
-                {stats.total > 0 && <View style={[styles.pileCard, styles.pileMid]} />}
-                <Pressable
-                  onPress={() => openDeck(item.id)}
-                  style={({ pressed }) => [styles.deckTile, pressed && styles.pressed]}
-                >
-                  <View style={styles.deckTop}>
-                    <Text style={styles.deckName} numberOfLines={1}>
-                      {item.name}
-                    </Text>
+                <View style={{ paddingBottom: under * PEEK }}>
+                  {under > 1 && <View style={[styles.pileCard, styles.pileBack]} />}
+                  {under > 0 && <View style={[styles.pileCard, styles.pileMid, { bottom: (under - 1) * PEEK }]} />}
+                  <Pressable
+                    onPress={() => openDeck(item.id)}
+                    style={({ pressed }) => [styles.deckTile, pressed && styles.tilePressed]}
+                  >
+                    <View style={styles.deckTop}>
+                      <Text style={styles.deckName} numberOfLines={1}>
+                        {item.name}
+                      </Text>
+                      <Pressable
+                        onPress={() => {
+                          setRenaming(item);
+                          setDeckName(item.name);
+                          setDeckSheet(true);
+                        }}
+                        hitSlop={12}
+                        accessibilityLabel="과목 수정"
+                      >
+                        <Ionicons name="ellipsis-horizontal" size={18} color={colors.textFaint} />
+                      </Pressable>
+                    </View>
 
-                    {stats.due > 0 && (
-                      <View style={styles.dueBadge}>
-                        <Text style={styles.dueBadgeText}>{stats.due}</Text>
-                      </View>
-                    )}
-
-                    <Pressable
-                      onPress={() => {
-                        setRenaming(item);
-                        setDeckName(item.name);
-                        setDeckSheet(true);
-                      }}
-                      hitSlop={10}
-                      style={styles.deckMenu}
-                    >
-                      <Ionicons
-                        name="ellipsis-horizontal"
-                        size={18}
-                        color={colors.textFaint}
-                      />
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.deckBarRow}>
-                    <Bar value={stats.mastery} />
-                    <Text style={styles.deckPercent}>
-                      {Math.round(stats.mastery * 100)}%
-                    </Text>
-                  </View>
-
-                  <Text style={styles.deckMeta}>
-                    카드 {stats.total}장 중 {stats.mastered}장 완전암기
-                  </Text>
-                </Pressable>
+                    <View style={styles.deckFoot}>
+                      <Text style={styles.deckMeta}>
+                        {stats.total === 0
+                          ? '아직 카드가 없어요'
+                          : stats.due > 0
+                            ? `카드 ${stats.total}장, 지금 볼 카드 ${stats.due}장`
+                            : `카드 ${stats.total}장`}
+                      </Text>
+                      <Moon size={26} ratio={stats.mastery} />
+                      <Text style={styles.deckPercent}>{Math.round(stats.mastery * 100)}%</Text>
+                    </View>
+                  </Pressable>
                 </View>
               );
             }}
+            ItemSeparatorComponent={() => <View style={{ height: 18 }} />}
           />
         )}
 
-        <PrimaryButton
+        <GhostButton
           icon="add"
-          text="새 덱 만들기"
+          text="새 과목"
           onPress={() => {
             setRenaming(null);
             setDeckName('');
@@ -205,7 +208,7 @@ export default function DecksScreen() {
 
         <Sheet
           visible={deckSheet}
-          title={renaming ? '덱 이름' : '새 덱'}
+          title={renaming ? '과목 이름' : '새 과목'}
           onClose={() => setDeckSheet(false)}
         >
           <TextInput
@@ -235,7 +238,7 @@ export default function DecksScreen() {
               style={styles.deleteLink}
             >
               <Ionicons name="trash-outline" size={16} color={colors.danger} />
-              <Text style={styles.deleteLinkText}>덱 삭제</Text>
+              <Text style={styles.deleteLinkText}>과목 삭제</Text>
             </Pressable>
           )}
         </Sheet>
@@ -256,9 +259,10 @@ export default function DecksScreen() {
             {deck.name}
           </Text>
           <Text style={styles.detailMeta}>
-            {stats.total}장 · 암기율 {Math.round(stats.mastery * 100)}% · 오늘 {stats.due}장
+            {stats.due > 0 ? `카드 ${stats.total}장, 지금 볼 카드 ${stats.due}장` : `카드 ${stats.total}장`}
           </Text>
         </View>
+        <Moon size={44} ratio={stats.mastery} />
       </View>
 
       {cards.length === 0 ? (
@@ -302,12 +306,12 @@ export default function DecksScreen() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           contentContainerStyle={styles.list}
-          ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
           renderItem={({ item }) => (
             <Pressable
               onPress={() => openCardSheet(item)}
               style={({ pressed }) => [styles.cardRow, pressed && styles.pressed]}
             >
+              <Moon size={24} ratio={item.level / MAX_LEVEL} />
               <View style={styles.cardBody}>
                 <Text style={styles.cardFront} numberOfLines={2}>
                   {item.front}
@@ -317,12 +321,8 @@ export default function DecksScreen() {
                     {item.back}
                   </Text>
                 ) : null}
-                <View style={styles.cardMetaRow}>
-                  <MasteryMeter level={item.level} size="sm" />
-                  <Text style={styles.cardMeta}>{nextDueLabel(item)}</Text>
-                </View>
+                <Text style={styles.cardMeta}>{nextDueLabel(item)}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
             </Pressable>
           )}
         />
@@ -450,6 +450,8 @@ export default function DecksScreen() {
   );
 }
 
+const PEEK = 9; // 아래 카드가 내다보이는 만큼
+
 function createStyles(colors) {
   return StyleSheet.create({
   root: { flex: 1, gap: 12 },
@@ -457,55 +459,36 @@ function createStyles(colors) {
   pressed: { opacity: 0.85 },
   list: { paddingBottom: 4 },
 
-  // 카드가 쌓인 더미
-  deckPile: { paddingBottom: 12 },
-  pileCard: { position: 'absolute', height: 40, borderRadius: radius.lg },
-  pileMid: { left: 10, right: 10, bottom: 6, backgroundColor: colors.pileMid },
-  pileBack: { left: 20, right: 20, bottom: 0, backgroundColor: colors.pileBack },
+  // 카드가 쌓인 더미. 아래 카드일수록 좁고 어둡다.
+  pileCard: { position: 'absolute', height: 60, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line },
+  pileMid: { left: 12, right: 12, backgroundColor: colors.pileMid },
+  pileBack: { left: 24, right: 24, bottom: 0, backgroundColor: colors.pileBack },
   deckTile: {
-    gap: 12,
-    padding: 20,
+    height: 132,
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 18,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.tile,
   },
-  deckTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  deckName: {
-    flex: 1,
-    fontFamily: font.bold,
-    color: colors.text,
-    fontSize: 17,
-    letterSpacing: -0.4,
-  },
-  dueBadge: {
-    minWidth: 24,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-  },
-  dueBadgeText: { fontFamily: font.bold, color: colors.onAccent, fontSize: 12 },
-  deckMenu: { padding: 2 },
-
-  deckBarRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  deckPercent: {
-    fontFamily: font.bold,
-    color: colors.accent,
-    fontSize: 13,
-    minWidth: 38,
-    textAlign: 'right',
-  },
-  deckMeta: { fontFamily: font.regular, color: colors.textFaint, fontSize: 12 },
+  tilePressed: { transform: [{ translateY: 3 }] },
+  deckTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  deckName: { flex: 1, fontFamily: font.bold, color: colors.text, fontSize: 21, letterSpacing: -0.4 },
+  deckFoot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  deckMeta: { flex: 1, fontFamily: font.regular, color: colors.textDim, fontSize: 14 },
+  deckPercent: { fontFamily: font.semibold, color: colors.text, fontSize: 15 },
 
   detailHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   detailTitleWrap: { flex: 1 },
   detailTitle: {
     fontFamily: font.bold,
     color: colors.text,
-    fontSize: 20,
-    letterSpacing: -0.5,
+    fontSize: 23,
+    lineHeight: 32,
   },
-  detailMeta: { fontFamily: font.regular, color: colors.textFaint, fontSize: 12, marginTop: 2 },
+  detailMeta: { fontFamily: font.regular, color: colors.textDim, fontSize: 14, marginTop: 2 },
 
   searchBar: {
     flexDirection: 'row',
@@ -529,17 +512,16 @@ function createStyles(colors) {
 
   cardRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    alignItems: 'flex-start',
+    gap: 14,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
   },
   cardBody: { flex: 1, gap: 5 },
-  cardFront: { fontFamily: font.semibold, color: colors.text, fontSize: 14, lineHeight: 20 },
-  cardBack: { fontFamily: font.regular, color: colors.textDim, fontSize: 12 },
-  cardMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
-  cardMeta: { fontFamily: font.regular, color: colors.textFaint, fontSize: 11 },
+  cardFront: { fontFamily: font.semibold, color: colors.text, fontSize: 16, lineHeight: 25 },
+  cardBack: { fontFamily: font.regular, color: colors.textDim, fontSize: 14 },
+  cardMeta: { fontFamily: font.regular, color: colors.textFaint, fontSize: 13 },
 
   detailActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   bulkButton: { paddingHorizontal: 18 },

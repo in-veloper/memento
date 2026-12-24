@@ -128,16 +128,17 @@ function Main() {
                 <Pressable
                   key={item.key}
                   onPress={() => setTab(item.key)}
-                  style={[styles.tab, active && styles.tabActive]}
+                  accessibilityRole="tab"
+                  accessibilityLabel={item.text}
+                  accessibilityState={{ selected: active }}
+                  style={styles.tab}
                 >
                   <Ionicons
                     name={active ? item.icon.replace('-outline', '') : item.icon}
-                    size={22}
+                    size={active ? 27 : 22}
                     color={active ? colors.accent : colors.textFaint}
                   />
-                  <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                    {item.text}
-                  </Text>
+                  {!active && <Text style={styles.tabText}>{item.text}</Text>}
                 </Pressable>
               );
             })}
@@ -179,10 +180,8 @@ function createStyles(colors) {
 
     tabs: { flexDirection: 'row', marginTop: 10 },
     gone: { display: 'none' },
-    tab: { flex: 1, alignItems: 'center', gap: 4, paddingVertical: 9 },
-    tabActive: {},
+    tab: { flex: 1, height: 58, alignItems: 'center', justifyContent: 'center', gap: 4 },
     tabText: { fontFamily: font.semibold, color: colors.textFaint, fontSize: 11.5 },
-    tabTextActive: { fontFamily: font.bold, color: colors.accent },
 
     content: { flex: 1 },
   });

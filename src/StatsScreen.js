@@ -103,7 +103,7 @@ export default function StatsScreen() {
       </Panel>
 
       <Panel>
-        <Label>덱별 암기율</Label>
+        <Label>과목별 암기율</Label>
         <View style={styles.deckList}>
           {state.decks.map((deck) => {
             const stats = deckStats(state, deck.id);

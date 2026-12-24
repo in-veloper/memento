@@ -414,8 +414,7 @@ function createStyles(colors) {
     },
     label: {
       fontFamily: font.bold,
-      fontSize: 11,
-      letterSpacing: 1.6,
+      fontSize: 14,
       color: colors.textFaint,
     },
     dimmed: { opacity: 0.4 },
@@ -504,7 +503,7 @@ function createStyles(colors) {
     backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.5)' },
     sheet: {
       maxHeight: '88%',
-      backgroundColor: colors.surface,
+      backgroundColor: colors.sheet,
       borderTopLeftRadius: radius.xl,
       borderTopRightRadius: radius.xl,
       paddingHorizontal: 20,
