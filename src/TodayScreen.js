@@ -70,19 +70,22 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
   const enter = useRef(new Animated.Value(1)).current;
 
 
-  // 오늘 이미 외운 카드 수 — 달이 얼마나 찼는지는 이것과 남은 카드로 정한다.
-  const learned = useMemo(() => {
+  // 오늘 본 카드 가운데 외운 것(learned)과 Again 을 눌러 곧 다시 볼 것(retry). 달은 외운 것으로만 찬다.
+  const { learned, retry } = useMemo(() => {
     const midnight = new Date().setHours(0, 0, 0, 0);
     const now = Date.now();
-    return state.cards.filter((c) => c.lastReviewedAt >= midnight && c.due > now).length;
-  }, [state.cards]);
+    const again = state.settings.againMinutes * 60000;
+    const seen = state.cards.filter((c) => c.lastReviewedAt >= midnight && c.due > now);
+    const back = seen.filter((c) => c.due - c.lastReviewedAt === again).length;
+    return { learned: seen.length - back, retry: back };
+  }, [state.cards, state.settings.againMinutes]);
   // 오늘 몫에서 이미 외운 만큼을 뺀 나머지. 몫을 다 채운 뒤에는 원하면 더 외울 수 있다.
   const due = useMemo(() => dueCards(state, null), [state]);
   const queue = useMemo(
-    () => due.slice(0, Math.max(0, state.settings.dailyLimit - learned)),
-    [due, learned, state.settings.dailyLimit]
+    () => due.slice(0, Math.max(0, state.settings.dailyLimit - learned - retry)),
+    [due, learned, retry, state.settings.dailyLimit]
   );
-  const moonRatio = learned + queue.length > 0 ? learned / (learned + queue.length) : 0;
+  const moonRatio = learned + retry + queue.length > 0 ? learned / (learned + retry + queue.length) : 1;
 
   const startSession = useCallback(
     (deckId = null) => {
@@ -192,10 +195,10 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
     return (
       <View style={styles.root}>
         <View style={styles.sky} onLayout={(e) => setSkyH(e.nativeEvent.layout.height)}>
-          <Moon size={Math.min(400, skyH * 1.25)} ratio={waiting ? moonRatio : 1} glow />
+          <Moon size={Math.min(400, skyH * 1.25)} ratio={moonRatio} glow />
         </View>
 
-        <Text style={styles.headline}>{waiting ? `${queue.length}장 남았어요` : '오늘은 다 외웠어요'}</Text>
+        <Text style={styles.headline}>{waiting ? `${queue.length}장 남았어요` : retry ? `${retry}장은 조금 뒤에\n다시 나와요` : '오늘은 다 외웠어요'}</Text>
 
         {waiting && (
           <ScrollView style={styles.deckList} showsVerticalScrollIndicator={false}>
