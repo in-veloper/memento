@@ -37,6 +37,7 @@ const dark = {
   pileMid: '#2F374C',
   pileBack: '#232A3C',
 
+  stars: ['#F6F2E4', '#CBDAFF', '#FFE3C2'],
   moon: '#F8F5EA',
   moonMid: '#E9E4D4',
   moonEdge: '#C9C4B6',
@@ -73,6 +74,7 @@ const light = {
   pileMid: '#C7D5E3',
   pileBack: '#B2C4D6',
 
+  stars: ['#33486B', '#33486B', '#4A5F8C'],
   moon: '#FFFFFF',
   moonMid: '#FBFCFD',
   moonEdge: '#EDF2F7',

@@ -22,7 +22,7 @@ import { getActiveChallenge } from './src/alarmStore';
 import DecksScreen from './src/DecksScreen';
 import StatsScreen from './src/StatsScreen';
 import TodayScreen from './src/TodayScreen';
-import { init, overallStats, useStore } from './src/store';
+import { init, useStore } from './src/store';
 import { font, radius } from './src/theme';
 import { initTheme, toggleThemeMode, useColors, useThemeMode } from './src/themeStore';
 
@@ -84,7 +84,6 @@ function Main() {
     };
   }, []);
 
-  const overall = useMemo(() => overallStats(state), [state]);
   const statusBarStyle = mode === 'dark' ? 'light' : 'dark';
 
   if (ringing) {

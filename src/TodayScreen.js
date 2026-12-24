@@ -15,6 +15,7 @@ import * as Haptics from 'expo-haptics';
 import { dueCards, gradeCard, nextDueLabel, schedule, useStore } from './store';
 import { font, radius } from './theme';
 import { useColors } from './themeStore';
+import Constellation, { FRAME } from './Constellation';
 import Moon from './Moon';
 import { EmptyState, PrimaryButton } from './ui';
 
@@ -64,6 +65,7 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [done, setDone] = useState(0);
+  const [page, setPage] = useState(null);
   const [skyH, setSkyH] = useState(260);
 
   const reveal = useRef(new Animated.Value(0)).current;
@@ -232,7 +234,10 @@ export default function TodayScreen({ onGoDecks, onStudying }) {
         <Moon size={30} ratio={moonRatio} />
       </View>
 
-      <Animated.View style={[styles.page, { opacity: enter }]}>
+      <Animated.View style={[styles.page, { opacity: enter }]} onLayout={(e) => setPage(e.nativeEvent.layout)}>
+        {page && (
+          <Constellation width={page.width} height={page.height} seed={index + 1} ratio={done / session.length} />
+        )}
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollBody}
@@ -300,9 +305,10 @@ function createStyles(colors) {
   deckTag: { flex: 1, fontFamily: font.bold, color: colors.text, fontSize: 16 },
   progressText: { fontFamily: font.semibold, color: colors.textDim, fontSize: 14 },
 
-  page: { flex: 1 },
+  // 테두리는 화면 여백 쪽으로 조금 나가서 글 자리를 덜 뺏는다
+  page: { flex: 1, marginHorizontal: -20, marginTop: 4, marginBottom: 6, paddingVertical: FRAME },
   scroll: { flex: 1 },
-  scrollBody: { paddingTop: 44, paddingBottom: 28 },
+  scrollBody: { paddingTop: 14, paddingBottom: 20, paddingHorizontal: FRAME + 7 },
   question: { fontFamily: font.bold, color: colors.text, letterSpacing: -0.5 },
   rule: { height: 1, backgroundColor: colors.lineStrong, marginVertical: 26 },
   answer: { fontFamily: font.regular, color: colors.text },
