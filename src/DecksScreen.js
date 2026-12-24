@@ -57,11 +57,26 @@ export default function DecksScreen() {
   const [bulkSheet, setBulkSheet] = useState(false);
   const [bulkText, setBulkText] = useState('');
 
+  const [query, setQuery] = useState('');
+
   const deck = state.decks.find((d) => d.id === openId) || null;
   const cards = useMemo(
     () => state.cards.filter((c) => c.deckId === openId),
     [state.cards, openId]
   );
+  // 앞면·뒷면 어디에 있든 찾는다. 띄어쓰기·대소문자는 무시해서 "부작위"와 "부 작위"도 같이 걸린다.
+  const shownCards = useMemo(() => {
+    const q = query.replace(/\s+/g, '').toLowerCase();
+    if (!q) return cards;
+    return cards.filter((c) =>
+      `${c.front}${c.back || ''}`.replace(/\s+/g, '').toLowerCase().includes(q)
+    );
+  }, [cards, query]);
+
+  const openDeck = (id) => {
+    setQuery('');
+    setOpenId(id);
+  };
 
   const openCardSheet = (card) => {
     setEditing(card);
@@ -127,7 +142,7 @@ export default function DecksScreen() {
               const stats = deckStats(state, item.id);
               return (
                 <Pressable
-                  onPress={() => setOpenId(item.id)}
+                  onPress={() => openDeck(item.id)}
                   style={({ pressed }) => [styles.deckTile, pressed && styles.pressed]}
                 >
                   <View style={styles.deckTop}>
@@ -231,7 +246,7 @@ export default function DecksScreen() {
   return (
     <View style={styles.root}>
       <View style={styles.detailHead}>
-        <IconButton icon="chevron-back" onPress={() => setOpenId(null)} size={38} />
+        <IconButton icon="chevron-back" onPress={() => openDeck(null)} size={38} />
         <View style={styles.detailTitleWrap}>
           <Text style={styles.detailTitle} numberOfLines={1}>
             {deck.name}
@@ -249,9 +264,39 @@ export default function DecksScreen() {
           body={'앞면에 질문이나 키워드를 넣습니다.\n뒷면은 선택이라 비워둬도 됩니다.'}
         />
       ) : (
+        <>
+        <View style={styles.searchBar}>
+          <Ionicons name="search" size={17} color={colors.textFaint} />
+          <TextInput
+            style={styles.searchInput}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="카드 검색"
+            placeholderTextColor={colors.textFaint}
+            returnKeyType="search"
+            autoCorrect={false}
+          />
+          {query ? (
+            <>
+              <Text style={styles.searchCount}>{shownCards.length}장</Text>
+              <Pressable onPress={() => setQuery('')} hitSlop={10}>
+                <Ionicons name="close-circle" size={18} color={colors.textFaint} />
+              </Pressable>
+            </>
+          ) : null}
+        </View>
+
+        {shownCards.length === 0 ? (
+          <View style={styles.noResult}>
+            <Ionicons name="search-outline" size={28} color={colors.textFaint} />
+            <Text style={styles.noResultText}>'{query.trim()}'이(가) 들어간 카드가 없습니다</Text>
+          </View>
+        ) : (
         <FlatList
-          data={cards}
+          data={shownCards}
           keyExtractor={(c) => c.id}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           contentContainerStyle={styles.list}
           ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
           renderItem={({ item }) => (
@@ -277,6 +322,8 @@ export default function DecksScreen() {
             </Pressable>
           )}
         />
+        )}
+        </>
       )}
 
       <View style={styles.detailActions}>
@@ -450,6 +497,26 @@ function createStyles(colors) {
     letterSpacing: -0.5,
   },
   detailMeta: { fontFamily: font.regular, color: colors.textFaint, fontSize: 12, marginTop: 2 },
+
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 0,
+    color: colors.text,
+    fontFamily: font.regular,
+    fontSize: 14,
+  },
+  searchCount: { fontFamily: font.semibold, color: colors.accent, fontSize: 12 },
+  noResult: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingBottom: 40 },
+  noResultText: { fontFamily: font.regular, color: colors.textDim, fontSize: 13 },
 
   cardRow: {
     flexDirection: 'row',
